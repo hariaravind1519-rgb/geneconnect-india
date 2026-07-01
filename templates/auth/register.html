@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Register — GeneConnect India{% endblock %}
+{% block content %}
+<style>
+.auth-wrap { max-width: 500px; margin: 2rem auto; }
+.auth-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2.25rem 2rem;
+}
+.auth-logo { text-align: center; margin-bottom: 1.75rem; }
+.auth-logo h2 { font-size: 1.4rem; font-weight: 700; color: var(--text); }
+.auth-logo p { font-size: .85rem; color: var(--text-dim); margin-top: .3rem; }
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: .5rem;
+  margin-bottom: .4rem;
+}
+.role-option { display: none; }
+.role-label {
+  display: block;
+  text-align: center;
+  padding: .6rem .3rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all .15s;
+}
+.role-option:checked + .role-label {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+.auth-footer { text-align: center; margin-top: 1.25rem; font-size: .85rem; color: var(--text-dim); }
+.auth-footer a { color: var(--accent); text-decoration: none; font-weight: 500; }
+</style>
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <h2>Create Account</h2>
+      <p>Join GeneConnect India's healthcare network</p>
+    </div>
+
+    <form method="POST">
+      <div class="form-group">
+        <label>Your role</label>
+        <div class="role-grid">
+          <div>
+            <input type="radio" name="role" id="r-patient"     value="patient"     class="role-option" checked>
+            <label for="r-patient"     class="role-label">Patient</label>
+          </div>
+          <div>
+            <input type="radio" name="role" id="r-researcher"  value="researcher"  class="role-option">
+            <label for="r-researcher"  class="role-label">Researcher</label>
+          </div>
+          <div>
+            <input type="radio" name="role" id="r-government"  value="government"  class="role-option">
+            <label for="r-government"  class="role-label">Government</label>
+          </div>
+          <div>
+            <input type="radio" name="role" id="r-ngo"         value="ngo"         class="role-option">
+            <label for="r-ngo"         class="role-label">NGO</label>
+          </div>
+          <div>
+            <input type="radio" name="role" id="r-doctor"      value="doctor"      class="role-option">
+            <label for="r-doctor"      class="role-label">Doctor</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="name">Full name</label>
+        <input type="text" id="name" name="name" required placeholder="Dr. Priya Sharma">
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email" required placeholder="you@example.com">
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required placeholder="Minimum 6 characters">
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="state">State</label>
+          <select id="state" name="state">
+            <option value="">— Select state —</option>
+            {% for s in states %}
+            <option value="{{ s }}">{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="organization">Organization <span style="color:var(--text-muted)">(optional)</span></label>
+          <input type="text" id="organization" name="organization" placeholder="Hospital / Institute">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:.7rem;">
+        Create account
+      </button>
+    </form>
+  </div>
+
+  <div class="auth-footer">
+    Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+  </div>
+</div>
+{% endblock %}

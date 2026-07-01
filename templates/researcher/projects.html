@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Research Projects — GeneConnect India{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="breadcrumb">Researcher Portal › <span>Projects</span></div>
+  <h1>Research Projects</h1>
+  <p>Publish projects to attract NGO funding and patient enrolment. Progress updates automatically as funds arrive.</p>
+</div>
+
+<div class="grid-2" style="align-items:start;">
+  <!-- Publish Form -->
+  <div class="card">
+    <div class="card-title" style="margin-bottom:1.25rem;">Publish New Project</div>
+    <form method="POST">
+      <div class="form-group">
+        <label for="title">Project title <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="title" name="title" required placeholder="e.g. Genomic Survey of G6PD Variants in South India">
+      </div>
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" placeholder="Study objectives, methodology, expected outcomes, target population…" style="min-height:120px;"></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="funding_goal">Funding goal (₹)</label>
+          <input type="number" id="funding_goal" name="funding_goal" min="0" step="10000" placeholder="e.g. 2500000">
+        </div>
+        <div class="form-group">
+          <label for="patient_slots">Patient slots needed</label>
+          <input type="number" id="patient_slots" name="patient_slots" min="0" placeholder="e.g. 500">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+        Publish Project
+      </button>
+    </form>
+  </div>
+
+  <!-- All Projects -->
+  <div style="display:flex;flex-direction:column;gap:1rem;">
+    <div style="font-size:.82rem;color:var(--text-muted);">{{ projects|length }} project{{ 's' if projects|length != 1 else '' }} in registry</div>
+
+    {% for p in projects %}
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:.6rem;">
+        <div>
+          <div style="font-size:.95rem;font-weight:700;color:var(--text);line-height:1.35;">{{ p.title }}</div>
+          <div style="font-size:.75rem;color:var(--text-muted);margin-top:.2rem;">
+            {{ p.researcher.name }} · {{ p.created_at.strftime('%d %b %Y') }}
+          </div>
+        </div>
+        <span class="badge {% if p.status == 'active' %}badge-green{% else %}badge-gray{% endif %}">{{ p.status }}</span>
+      </div>
+
+      {% if p.description %}
+      <div style="font-size:.82rem;color:var(--text-dim);margin-bottom:.9rem;line-height:1.6;">
+        {{ p.description[:180] }}{% if p.description|length > 180 %}…{% endif %}
+      </div>
+      {% endif %}
+
+      <!-- Funding progress -->
+      {% set fund_pct = [100, (p.funding_raised / p.funding_goal * 100)|int if p.funding_goal else 0]|min %}
+      <div class="progress-label">
+        <span style="color:var(--text-dim);">Funding</span>
+        <span style="color:var(--accent);font-weight:600;">{{ fund_pct }}% · ₹{{ "{:,.0f}".format(p.funding_raised) }} of ₹{{ "{:,.0f}".format(p.funding_goal) }}</span>
+      </div>
+      <div class="progress" style="margin-bottom:.75rem;">
+        <div class="progress-fill" style="width:{{ fund_pct }}%;"></div>
+      </div>
+
+      <!-- Enrolment progress -->
+      {% set enrol_pct = [100, (p.patient_enrolled / p.patient_slots * 100)|int if p.patient_slots else 0]|min %}
+      <div class="progress-label">
+        <span style="color:var(--text-dim);">Patient enrolment</span>
+        <span style="color:var(--info);font-weight:600;">{{ enrol_pct }}% · {{ p.patient_enrolled }} / {{ p.patient_slots }}</span>
+      </div>
+      <div class="progress">
+        <div class="progress-fill" style="width:{{ enrol_pct }}%;background:linear-gradient(90deg,var(--info),#3b82f6);"></div>
+      </div>
+
+      {% if p.fundings %}
+      <div style="margin-top:.75rem;font-size:.75rem;color:var(--text-muted);">
+        {{ p.fundings|length }} funding contribution{{ 's' if p.fundings|length != 1 else '' }}
+      </div>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="icon">📊</div>
+      <p>No projects yet. Publish your first research project using the form.</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Patient Dashboard — GeneConnect India{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="breadcrumb">Patient Portal</div>
+  <h1>Welcome back, {{ current_user.name.split()[0] }}</h1>
+  <p>Your personal genetic health hub — track symptoms, connect with the community, and learn.</p>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-value">{{ reports|length }}</div>
+    <div class="stat-label">Symptom Reports</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ shared_count }}</div>
+    <div class="stat-label">Shared for Research</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ posts|length }}</div>
+    <div class="stat-label">Community Posts</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ current_user.state or '—' }}</div>
+    <div class="stat-label">Your State</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Recent Reports -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Recent Symptom Reports</div>
+        <div class="card-subtitle">Your latest submissions</div>
+      </div>
+      <a href="{{ url_for('patient_symptoms') }}" class="btn btn-outline btn-sm">+ Log new</a>
+    </div>
+
+    {% if reports %}
+      {% for r in reports %}
+      <div style="padding:.9rem 0; border-bottom:1px solid var(--border);">
+        <div class="flex-between">
+          <span style="font-size:.85rem;font-weight:600;color:var(--text)">
+            {{ r.suspected_condition or 'Unspecified condition' }}
+          </span>
+          <span class="badge {% if r.severity >= 8 %}badge-red{% elif r.severity >= 5 %}badge-yellow{% else %}badge-green{% endif %}">
+            Sev {{ r.severity }}/10
+          </span>
+        </div>
+        <div style="font-size:.78rem;color:var(--text-dim);margin-top:.3rem;">
+          {{ r.symptoms[:80] }}{% if r.symptoms|length > 80 %}…{% endif %}
+        </div>
+        <div class="flex" style="margin-top:.4rem;gap:.75rem;">
+          <span style="font-size:.72rem;color:var(--text-muted)">{{ r.created_at.strftime('%d %b %Y') }}</span>
+          {% if r.share_anonymously %}
+          <span class="badge badge-green" style="font-size:.65rem;">Shared</span>
+          {% else %}
+          <span class="badge badge-gray" style="font-size:.65rem;">Private</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+    <div class="empty-state">
+      <div class="icon">📋</div>
+      <p>No reports yet. <a href="{{ url_for('patient_symptoms') }}" style="color:var(--accent)">Log your first symptom report.</a></p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Quick Links + Community Preview -->
+  <div style="display:flex;flex-direction:column;gap:1.25rem;">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem;">Quick Actions</div>
+      <div style="display:flex;flex-direction:column;gap:.6rem;">
+        <a href="{{ url_for('patient_symptoms') }}" class="btn btn-primary" style="justify-content:center;">
+          Log Symptoms
+        </a>
+        <a href="{{ url_for('patient_forum') }}" class="btn btn-outline" style="justify-content:center;">
+          Community Forum
+        </a>
+        <a href="{{ url_for('patient_resources') }}" class="btn btn-ghost" style="justify-content:center;">
+          Resource Library
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Community Forum</div>
+        <a href="{{ url_for('patient_forum') }}" class="btn btn-ghost btn-sm">View all</a>
+      </div>
+      {% for post in posts %}
+      <div style="padding:.7rem 0; border-bottom:1px solid var(--border);">
+        <div style="font-size:.85rem;font-weight:500;color:var(--text);">{{ post.title }}</div>
+        <div style="font-size:.75rem;color:var(--text-muted);margin-top:.2rem;">
+          {% if post.anonymous %}Anonymous{% else %}{{ post.author.name }}{% endif %} ·
+          {{ post.replies }} replies · {{ post.created_at.strftime('%d %b') }}
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-state" style="padding:1.5rem 0;">
+        <p>No posts yet.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Info banner -->
+<div style="background:var(--accent-dim);border:1px solid var(--accent-border);border-radius:var(--radius);padding:1rem 1.25rem;margin-top:1.5rem;font-size:.85rem;color:var(--text-dim);">
+  <strong style="color:var(--accent);">Privacy note:</strong>
+  When you enable "Share anonymously" on a symptom report, researchers and government analysts see a derived ID (e.g. <span class="anon-id">TN-4731</span>) — never your name or email.
+</div>
+{% endblock %}

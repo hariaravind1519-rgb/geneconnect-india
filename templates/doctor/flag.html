@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Flag Case — GeneConnect India{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="breadcrumb">Doctor Portal › <span>Flag Case</span></div>
+  <h1>Flag an Unusual Presentation</h1>
+  <p>Add a case to the national genetic disease registry. No patient-identifying information should be entered.</p>
+</div>
+
+<div style="max-width:680px;">
+  <div class="card">
+    <div style="background:var(--accent-dim);border:1px solid var(--accent-border);border-radius:var(--radius);padding:.75rem 1rem;margin-bottom:1.5rem;font-size:.82rem;color:var(--text-dim);">
+      <strong style="color:var(--accent);">Privacy guideline:</strong>
+      Enter age ranges, not exact ages. Do not include names, addresses, or phone numbers. Focus on clinical and genetic information only.
+    </div>
+
+    <form method="POST">
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="age_range">Age range</label>
+          <select id="age_range" name="age_range">
+            <option value="">— Select —</option>
+            <option value="0-2">0–2 years (Neonatal/Infant)</option>
+            <option value="2-5">2–5 years (Toddler)</option>
+            <option value="5-12">5–12 years (Child)</option>
+            <option value="12-18">12–18 years (Adolescent)</option>
+            <option value="18-30">18–30 years (Young adult)</option>
+            <option value="30-50">30–50 years (Adult)</option>
+            <option value="50-70">50–70 years (Middle-aged)</option>
+            <option value="70+">70+ years (Elderly)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="sex">Sex</label>
+          <select id="sex" name="sex">
+            <option value="">— Select —</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="suspected_condition">Suspected genetic condition <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="suspected_condition" name="suspected_condition" required
+               placeholder="e.g. G6PD Deficiency, Duchenne Muscular Dystrophy, Beta-Thalassaemia">
+      </div>
+
+      <div class="form-group">
+        <label for="symptoms">Clinical presentation / Symptoms <span style="color:var(--danger)">*</span></label>
+        <textarea id="symptoms" name="symptoms" required style="min-height:110px;"
+          placeholder="Describe key symptoms, signs, and onset. E.g. progressive proximal muscle weakness, Gower sign, calf pseudohypertrophy…"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="investigations">Investigations ordered / recommended</label>
+        <textarea id="investigations" name="investigations" style="min-height:90px;"
+          placeholder="e.g. Serum CK, EMG, DMD gene panel (MLPA), muscle biopsy…"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="notes">Clinical notes / context</label>
+        <textarea id="notes" name="notes" style="min-height:80px;"
+          placeholder="Family history, community context, unusual features, previous workup…"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-row">
+          <input type="checkbox" name="referral_needed" value="1">
+          <span>Specialist referral required for this case</span>
+        </label>
+      </div>
+
+      <div style="display:flex;gap:.75rem;margin-top:.5rem;">
+        <button type="submit" class="btn btn-primary" style="flex:1;justify-content:center;">
+          Add to National Registry
+        </button>
+        <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

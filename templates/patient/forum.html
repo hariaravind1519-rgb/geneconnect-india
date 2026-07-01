@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Community Forum — GeneConnect India{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="breadcrumb">Patient Portal › <span>Forum</span></div>
+  <h1>Community Forum</h1>
+  <p>An anonymous-first space for patients and families living with genetic conditions in India.</p>
+</div>
+
+<div class="grid-2" style="align-items:start;">
+  <!-- New Post Form -->
+  <div class="card">
+    <div class="card-title" style="margin-bottom:1.25rem;">Start a Discussion</div>
+    <form method="POST">
+      <div class="form-group">
+        <label for="title">Title <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="title" name="title" required placeholder="What would you like to discuss?">
+      </div>
+      <div class="form-group">
+        <label for="content">Your message <span style="color:var(--danger)">*</span></label>
+        <textarea id="content" name="content" required placeholder="Share your experience, ask a question, or offer support…" style="min-height:140px;"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="checkbox-row">
+          <input type="checkbox" name="anonymous" value="1">
+          <span>Post anonymously (your name will not appear)</span>
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+        Publish Post
+      </button>
+    </form>
+  </div>
+
+  <!-- Posts List -->
+  <div style="display:flex;flex-direction:column;gap:1rem;">
+    <div style="font-size:.82rem;color:var(--text-muted);">{{ posts|length }} discussion{{ 's' if posts|length != 1 else '' }}</div>
+
+    {% if posts %}
+      {% for post in posts %}
+      <div class="card card-sm">
+        <div class="flex-between" style="margin-bottom:.6rem;">
+          <span style="font-size:.9rem;font-weight:600;color:var(--text);">{{ post.title }}</span>
+          {% if post.anonymous %}
+          <span class="badge badge-gray">Anonymous</span>
+          {% endif %}
+        </div>
+        <div style="font-size:.83rem;color:var(--text-dim);line-height:1.65;">
+          {{ post.content[:220] }}{% if post.content|length > 220 %}…{% endif %}
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:.75rem;">
+          <span style="font-size:.75rem;color:var(--text-muted);">
+            {% if post.anonymous %}
+              Anonymous patient
+            {% else %}
+              {{ post.author.name }}{% if post.author.state %}, {{ post.author.state }}{% endif %}
+            {% endif %}
+          </span>
+          <div class="flex" style="gap:.75rem;">
+            <span style="font-size:.75rem;color:var(--text-muted);">
+              {{ post.replies }} repl{{ 'ies' if post.replies != 1 else 'y' }}
+            </span>
+            <span style="font-size:.75rem;color:var(--text-muted);">
+              {{ post.created_at.strftime('%d %b %Y') }}
+            </span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <div class="icon">💬</div>
+        <p>No posts yet. Be the first to start a discussion!</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;margin-top:1.5rem;font-size:.82rem;color:var(--text-muted);">
+  <strong style="color:var(--text-dim);">Community guidelines:</strong>
+  Be respectful. Share experiences, not medical advice. For emergencies, contact a doctor. Anonymous posts protect your privacy while enabling open conversation.
+</div>
+{% endblock %}

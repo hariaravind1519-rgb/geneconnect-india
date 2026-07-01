@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard — GeneConnect India{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="breadcrumb">Doctor Portal</div>
+  <h1>Clinical Dashboard</h1>
+  <p>{{ current_user.organization or 'Your clinical hub' }} — flag unusual presentations, review cases, get diagnostic suggestions.</p>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-value">{{ my_cases|length }}</div>
+    <div class="stat-label">Your Flagged Cases</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ total_flagged }}</div>
+    <div class="stat-label">National Registry</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ referral_needed }}</div>
+    <div class="stat-label">Referrals Flagged</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ current_user.state or '—' }}</div>
+    <div class="stat-label">Your State</div>
+  </div>
+</div>
+
+<div class="flex-between" style="margin-bottom:1rem;">
+  <h2 style="font-size:1.05rem;font-weight:700;color:var(--text);">Recent Flagged Cases with AI Diagnostic Suggestions</h2>
+  <a href="{{ url_for('doctor_flag') }}" class="btn btn-primary btn-sm">+ Flag New Case</a>
+</div>
+
+{% if all_cases %}
+  {% for case in all_cases %}
+  <div class="card" style="margin-bottom:1rem;">
+    <div style="display:flex;gap:1.5rem;flex-wrap:wrap;">
+
+      <!-- Case details -->
+      <div style="flex:1;min-width:220px;">
+        <div class="flex-between" style="margin-bottom:.6rem;">
+          <div>
+            <span style="font-size:.95rem;font-weight:700;color:var(--text);">{{ case.suspected_condition or 'Unspecified' }}</span>
+            <div style="font-size:.75rem;color:var(--text-muted);margin-top:.15rem;">
+              Flagged by {{ case.doctor.name }} · {{ case.created_at.strftime('%d %b %Y') }}
+              {% if case.state %} · {{ case.state }}{% endif %}
+            </div>
+          </div>
+          <div class="flex" style="gap:.4rem;">
+            {% if case.referral_needed %}
+            <span class="badge badge-red">Referral</span>
+            {% endif %}
+            <span class="badge badge-gray">{{ case.age_range or '?' }} · {{ case.sex or '?' }}</span>
+          </div>
+        </div>
+
+        <div style="margin-bottom:.6rem;">
+          <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:.25rem;">Symptoms</div>
+          <div style="font-size:.82rem;color:var(--text-dim);line-height:1.6;">{{ case.symptoms }}</div>
+        </div>
+
+        {% if case.investigations %}
+        <div style="margin-bottom:.6rem;">
+          <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:.25rem;">Investigations Ordered</div>
+          <div style="font-size:.82rem;color:var(--text-dim);">{{ case.investigations }}</div>
+        </div>
+        {% endif %}
+
+        {% if case.notes %}
+        <div style="font-size:.78rem;color:var(--text-muted);font-style:italic;padding:.6rem .8rem;background:var(--surface2);border-radius:6px;border-left:2px solid var(--border);">
+          {{ case.notes }}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Diagnostic suggestions -->
+      <div style="flex:1;min-width:220px;border-left:1px solid var(--border);padding-left:1.5rem;">
+        <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--accent);margin-bottom:.7rem;">
+          AI-style Diagnostic Suggestions
+        </div>
+        {% for suggestion in case.suggestions %}
+        <div class="diag-box">{{ suggestion }}</div>
+        {% endfor %}
+        <div style="margin-top:.6rem;">
+          <a href="{{ url_for('doctor_directory') }}" class="btn btn-ghost btn-sm">Find specialist &rsaquo;</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+<div class="empty-state">
+  <div class="icon">🩺</div>
+  <p>No flagged cases yet. <a href="{{ url_for('doctor_flag') }}" style="color:var(--accent);">Flag an unusual presentation</a> to see AI-style diagnostic suggestions.</p>
+</div>
+{% endif %}
+{% endblock %}

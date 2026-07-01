@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Specialist Directory — GeneConnect India{% endblock %}
+{% block content %}
+<style>
+.specialist-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  transition: border-color .15s, background .15s;
+}
+.specialist-card:hover {
+  border-color: var(--accent-border);
+  background: var(--surface2);
+}
+.spec-name     { font-size: .95rem; font-weight: 700; color: var(--text); margin-bottom: .2rem; }
+.spec-specialty{ font-size: .8rem;  font-weight: 600; color: var(--accent); margin-bottom: .4rem; }
+.spec-hospital { font-size: .82rem; color: var(--text-dim); }
+.spec-state    { font-size: .75rem; color: var(--text-muted); margin-top: .3rem; }
+.spec-contact  { font-size: .78rem; color: var(--text-dim); margin-top: .6rem; font-family: 'JetBrains Mono', monospace; }
+</style>
+
+<div class="page-header">
+  <div class="breadcrumb">Doctor Portal › <span>Specialist Directory</span></div>
+  <h1>Genetic Specialist Directory</h1>
+  <p>India's leading clinical geneticists, genomics centres, and specialist units for referrals.</p>
+</div>
+
+<!-- Filters -->
+<div class="card card-sm" style="margin-bottom:1.25rem;">
+  <form method="GET" style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end;">
+    <div style="flex:1;min-width:180px;">
+      <label style="display:block;font-size:.78rem;color:var(--text-dim);margin-bottom:.3rem;">Filter by state</label>
+      <select name="state">
+        <option value="">All states</option>
+        {% for s in states %}
+        <option value="{{ s }}" {% if s == state_filter %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="flex:1;min-width:200px;">
+      <label style="display:block;font-size:.78rem;color:var(--text-dim);margin-bottom:.3rem;">Filter by specialty</label>
+      <select name="specialty">
+        <option value="">All specialties</option>
+        {% for sp in specialties %}
+        <option value="{{ sp }}" {% if sp == specialty_filter %}selected{% endif %}>{{ sp }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-outline btn-sm" style="margin-bottom:1px;">Apply</button>
+    {% if state_filter or specialty_filter %}
+    <a href="{{ url_for('doctor_directory') }}" class="btn btn-ghost btn-sm" style="margin-bottom:1px;">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+<div style="font-size:.82rem;color:var(--text-muted);margin-bottom:.75rem;">
+  {{ specialists|length }} specialist{{ 's' if specialists|length != 1 else '' }} listed
+  {% if state_filter %} · state: <strong style="color:var(--accent)">{{ state_filter }}</strong>{% endif %}
+  {% if specialty_filter %} · specialty: <strong style="color:var(--accent)">{{ specialty_filter }}</strong>{% endif %}
+</div>
+
+{% if specialists %}
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;">
+  {% for s in specialists %}
+  <div class="specialist-card">
+    <div class="spec-name">{{ s.name }}</div>
+    <div class="spec-specialty">{{ s.specialty }}</div>
+    <div class="spec-hospital">{{ s.hospital }}</div>
+    <div class="spec-state">{{ s.state }}</div>
+    <div class="spec-contact">
+      📞 {{ s.contact }}<br>
+      ✉ {{ s.email }}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="icon">🏥</div>
+  <p>No specialists found for your filters. Try broadening the search.</p>
+</div>
+{% endif %}
+
+<div class="card" style="margin-top:1.75rem;">
+  <div class="card-title" style="margin-bottom:.75rem;">National Genetic Services</div>
+  <div class="grid-2" style="font-size:.82rem;">
+    <div>
+      <div style="font-weight:600;color:var(--text);margin-bottom:.25rem;">NIBMG — National Institute of BioMedical Genomics</div>
+      <div style="color:var(--text-dim);">Kalyani, West Bengal · India's premier genomics research institute</div>
+    </div>
+    <div>
+      <div style="font-weight:600;color:var(--text);margin-bottom:.25rem;">ICMR-NII — National Institute of Immunology</div>
+      <div style="color:var(--text-dim);">New Delhi · Rare immune-genetic disorders</div>
+    </div>
+    <div>
+      <div style="font-weight:600;color:var(--text);margin-bottom:.25rem;">CDFD — Centre for DNA Fingerprinting and Diagnostics</div>
+      <div style="color:var(--text-dim);">Hyderabad · DNA diagnostics, rare disease genomics</div>
+    </div>
+    <div>
+      <div style="font-weight:600;color:var(--text);margin-bottom:.25rem;">GenomeIndia — Collaborative Genomic Initiative</div>
+      <div style="color:var(--text-dim);">Pan-India · Population genomics, variant databases</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

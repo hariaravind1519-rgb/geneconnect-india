@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Anonymised Cases — GeneConnect India{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="breadcrumb">Researcher Portal › <span>Cases</span></div>
+  <h1>Anonymised Case Table</h1>
+  <p>Patient-shared symptom reports. All identifiers are anonymised — only aggregate research use permitted.</p>
+</div>
+
+<!-- Filters -->
+<div class="card card-sm" style="margin-bottom:1.25rem;">
+  <form method="GET" style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end;">
+    <div style="flex:1;min-width:180px;">
+      <label style="display:block;font-size:.78rem;color:var(--text-dim);margin-bottom:.3rem;">Filter by condition</label>
+      <select name="condition">
+        <option value="">All conditions</option>
+        {% for c in conditions %}
+        <option value="{{ c }}" {% if c == condition_filter %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="flex:1;min-width:160px;">
+      <label style="display:block;font-size:.78rem;color:var(--text-dim);margin-bottom:.3rem;">Filter by state</label>
+      <select name="state">
+        <option value="">All states</option>
+        {% for s in states %}
+        <option value="{{ s }}" {% if s == state_filter %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-outline btn-sm" style="margin-bottom:1px;">Apply</button>
+    {% if condition_filter or state_filter %}
+    <a href="{{ url_for('researcher_cases') }}" class="btn btn-ghost btn-sm" style="margin-bottom:1px;">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+<div style="font-size:.82rem;color:var(--text-muted);margin-bottom:.75rem;">
+  Showing {{ cases.total }} case{{ 's' if cases.total != 1 else '' }}
+  {% if condition_filter %} · condition: <strong style="color:var(--accent)">{{ condition_filter }}</strong>{% endif %}
+  {% if state_filter %} · state: <strong style="color:var(--accent)">{{ state_filter }}</strong>{% endif %}
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Anon ID</th>
+        <th>Suspected Condition</th>
+        <th>Symptoms (excerpt)</th>
+        <th>Severity</th>
+        <th>Age</th>
+        <th>Sex</th>
+        <th>State</th>
+        <th>Duration</th>
+        <th>Reported</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in cases.items %}
+      <tr>
+        <td><span class="anon-id">{{ anon_id(c) }}</span></td>
+        <td style="font-weight:500;max-width:160px;">{{ c.suspected_condition or '—' }}</td>
+        <td style="max-width:200px;color:var(--text-dim);">
+          {{ c.symptoms[:90] }}{% if c.symptoms|length > 90 %}…{% endif %}
+        </td>
+        <td>
+          <span class="badge {% if c.severity >= 8 %}badge-red{% elif c.severity >= 5 %}badge-yellow{% else %}badge-green{% endif %}">
+            {{ c.severity }}/10
+          </span>
+        </td>
+        <td>{{ c.age_at_report if c.age_at_report is not none else '—' }}</td>
+        <td>{{ c.sex or '—' }}</td>
+        <td style="white-space:nowrap;">{{ c.state or '—' }}</td>
+        <td style="color:var(--text-dim);">{{ c.duration or '—' }}</td>
+        <td style="white-space:nowrap;color:var(--text-muted);">{{ c.created_at.strftime('%d %b %Y') }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" style="text-align:center;padding:2rem;color:var(--text-muted);">No cases match your filters.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Pagination -->
+{% if cases.pages > 1 %}
+<div style="display:flex;gap:.5rem;justify-content:center;margin-top:1.25rem;">
+  {% if cases.has_prev %}
+  <a href="{{ url_for('researcher_cases', page=cases.prev_num, condition=condition_filter, state=state_filter) }}" class="btn btn-ghost btn-sm">Previous</a>
+  {% endif %}
+  {% for p in cases.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+    {% if p %}
+    <a href="{{ url_for('researcher_cases', page=p, condition=condition_filter, state=state_filter) }}"
+       class="btn btn-sm {% if p == cases.page %}btn-primary{% else %}btn-ghost{% endif %}">{{ p }}</a>
+    {% else %}
+    <span style="color:var(--text-muted);padding:.35rem .4rem;">…</span>
+    {% endif %}
+  {% endfor %}
+  {% if cases.has_next %}
+  <a href="{{ url_for('researcher_cases', page=cases.next_num, condition=condition_filter, state=state_filter) }}" class="btn btn-ghost btn-sm">Next</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

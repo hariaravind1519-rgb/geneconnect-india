@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}Policy Dashboard — GeneConnect India{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<style>
+.policy-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+  margin-bottom: .75rem;
+}
+.policy-card .p-title { font-size: .9rem; font-weight: 600; color: var(--text); margin-bottom: .35rem; }
+.policy-card .p-body  { font-size: .8rem; color: var(--text-dim); line-height: 1.6; }
+.policy-card .p-meta  { font-size: .72rem; color: var(--text-muted); margin-top: .5rem; }
+.state-row {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: .55rem;
+}
+.state-name { font-size: .8rem; color: var(--text-dim); width: 120px; flex-shrink: 0; text-align: right; }
+.state-track { flex: 1; background: var(--surface3); border-radius: 20px; height: 8px; overflow: hidden; }
+.state-fill  { height: 100%; background: linear-gradient(90deg, var(--accent), #22c55e); border-radius: 20px; }
+.state-count { font-size: .78rem; color: var(--accent); font-family: 'JetBrains Mono', monospace; width: 28px; }
+</style>
+
+<div class="page-header">
+  <div class="breadcrumb">Government Portal</div>
+  <h1>National Genetic Health — Policy Dashboard</h1>
+  <p>Live statistics aggregated from anonymised patient reports. Data updates on every page load.</p>
+</div>
+
+<!-- KPI stats -->
+<div class="stats-grid" style="margin-bottom:1.75rem;">
+  <div class="stat-card">
+    <div class="stat-value">{{ total_patients }}</div>
+    <div class="stat-label">Shared Patient Cases</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ total_projects }}</div>
+    <div class="stat-label">Research Projects</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ active_projects }}</div>
+    <div class="stat-label">Active Projects</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">₹{{ "{:,.0f}".format(total_funding) }}</div>
+    <div class="stat-label">Total Private Funding</div>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:1.5rem;">
+
+  <!-- Bar chart: condition counts -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Case Count by Genetic Condition</div>
+        <div class="card-subtitle">GROUP BY suspected_condition WHERE share_anonymously = true</div>
+      </div>
+    </div>
+    {% if chart_labels %}
+    <canvas id="conditionChart" height="220"></canvas>
+    {% else %}
+    <div class="empty-state" style="padding:2rem 0;">
+      <div class="icon">📊</div>
+      <p>No anonymised cases yet. Chart populates as patients share reports.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- State distribution bars -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">State-wise Case Distribution</div>
+        <div class="card-subtitle">Anonymised reports grouped by patient state</div>
+      </div>
+    </div>
+    {% if state_rows %}
+      {% for state, count in state_rows %}
+      <div class="state-row">
+        <span class="state-name">{{ state }}</span>
+        <div class="state-track">
+          <div class="state-fill" style="width:{{ (count / max_state * 100)|int }}%;"></div>
+        </div>
+        <span class="state-count">{{ count }}</span>
+      </div>
+      {% endfor %}
+    {% else %}
+    <div class="empty-state" style="padding:1.5rem 0;">
+      <p>No state data available yet.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Policy section -->
+<div class="grid-2" style="align-items:start;">
+
+  <!-- Draft policy form -->
+  <div class="card">
+    <div class="card-title" style="margin-bottom:1.25rem;">Draft a Policy</div>
+    <form method="POST">
+      <div class="form-group">
+        <label for="title">Policy title <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="title" name="title" required placeholder="e.g. National Carrier Screening Mandate 2025">
+      </div>
+      <div class="form-group">
+        <label for="content">Policy text</label>
+        <textarea id="content" name="content" style="min-height:140px;"
+          placeholder="Describe the policy directive, scope, implementation timeline, and responsible ministries…"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          <option value="draft">Draft</option>
+          <option value="review">Under Review</option>
+          <option value="active">Active / Gazetted</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+        Save Policy
+      </button>
+    </form>
+  </div>
+
+  <!-- Existing policies -->
+  <div>
+    <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:.75rem;">
+      {{ policies|length }} saved polic{{ 'ies' if policies|length != 1 else 'y' }}
+    </div>
+    {% for p in policies %}
+    <div class="policy-card">
+      <div class="flex-between" style="margin-bottom:.4rem;">
+        <div class="p-title">{{ p.title }}</div>
+        <span class="badge {% if p.status == 'active' %}badge-green{% elif p.status == 'review' %}badge-yellow{% else %}badge-blue{% endif %}">
+          {{ p.status }}
+        </span>
+      </div>
+      {% if p.content %}
+      <div class="p-body">{{ p.content[:200] }}{% if p.content|length > 200 %}…{% endif %}</div>
+      {% endif %}
+      <div class="p-meta">Saved {{ p.created_at.strftime('%d %b %Y') }}</div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <p>No policies saved yet.</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% if chart_labels %}
+<script>
+(function () {
+  const labels = {{ chart_labels | tojson }};
+  const values = {{ chart_values | tojson }};
+
+  const ctx = document.getElementById('conditionChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Cases',
+        data: values,
+        backgroundColor: 'rgba(74,222,128,0.25)',
+        borderColor: '#4ade80',
+        borderWidth: 2,
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#111111',
+          borderColor: 'rgba(74,222,128,0.4)',
+          borderWidth: 1,
+          titleColor: '#4ade80',
+          bodyColor: '#e5e7eb',
+          padding: 10,
+          callbacks: {
+            label: ctx => ` ${ctx.parsed.y} case${ctx.parsed.y !== 1 ? 's' : ''}`
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#9ca3af', font: { size: 11 } },
+          grid:  { color: 'rgba(255,255,255,0.04)' },
+          border:{ color: 'rgba(255,255,255,0.07)' }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: { color: '#9ca3af', precision: 0, font: { size: 11 } },
+          grid:  { color: 'rgba(255,255,255,0.04)' },
+          border:{ color: 'rgba(255,255,255,0.07)' }
+        }
+      }
+    }
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

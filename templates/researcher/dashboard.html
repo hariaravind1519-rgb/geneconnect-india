@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Researcher Dashboard — GeneConnect India{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="breadcrumb">Researcher Portal</div>
+  <h1>Research Dashboard</h1>
+  <p>{{ current_user.organization or 'Your research hub' }} — anonymised cases, funded projects, and data insights.</p>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-value">{{ total_shared }}</div>
+    <div class="stat-label">Shared Cases Available</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ my_projects }}</div>
+    <div class="stat-label">Your Projects</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">₹{{ "{:,.0f}".format(total_funding) }}</div>
+    <div class="stat-label">Total Funding Raised</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ projects|selectattr('status','eq','active')|list|length }}</div>
+    <div class="stat-label">Active Projects</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Recent shared cases -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Recent Anonymised Cases</div>
+        <div class="card-subtitle">Latest patient-shared reports</div>
+      </div>
+      <a href="{{ url_for('researcher_cases') }}" class="btn btn-outline btn-sm">View all</a>
+    </div>
+
+    {% if recent_cases %}
+    <div class="table-wrap" style="border:none;">
+      <table>
+        <thead>
+          <tr>
+            <th>Anon ID</th>
+            <th>Condition</th>
+            <th>State</th>
+            <th>Sev</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in recent_cases %}
+          <tr>
+            <td><span class="anon-id">{{ anon_id(c) }}</span></td>
+            <td style="max-width:160px;">{{ c.suspected_condition or '—' }}</td>
+            <td>{{ c.state or '—' }}</td>
+            <td>
+              <span class="badge {% if c.severity >= 8 %}badge-red{% elif c.severity >= 5 %}badge-yellow{% else %}badge-green{% endif %}">
+                {{ c.severity }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="icon">🔬</div>
+      <p>No shared cases yet. Cases appear when patients enable anonymous sharing.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- My projects -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Your Research Projects</div>
+        <div class="card-subtitle">Funding and enrolment status</div>
+      </div>
+      <a href="{{ url_for('researcher_projects') }}" class="btn btn-outline btn-sm">+ New project</a>
+    </div>
+
+    {% if projects %}
+      {% for p in projects %}
+      <div style="padding:.9rem 0;border-bottom:1px solid var(--border);">
+        <div class="flex-between" style="margin-bottom:.5rem;">
+          <span style="font-size:.85rem;font-weight:600;color:var(--text);">{{ p.title[:50] }}{% if p.title|length > 50 %}…{% endif %}</span>
+          <span class="badge badge-green">{{ p.status }}</span>
+        </div>
+
+        <!-- Funding progress -->
+        <div class="progress-label">
+          <span>Funding</span>
+          <span>₹{{ "{:,.0f}".format(p.funding_raised) }} / ₹{{ "{:,.0f}".format(p.funding_goal) }}</span>
+        </div>
+        <div class="progress" style="margin-bottom:.6rem;">
+          <div class="progress-fill" style="width:{{ [100, (p.funding_raised / p.funding_goal * 100)|int if p.funding_goal else 0]|min }}%;"></div>
+        </div>
+
+        <!-- Patient enrolment -->
+        <div class="progress-label">
+          <span>Patients enrolled</span>
+          <span>{{ p.patient_enrolled }} / {{ p.patient_slots }}</span>
+        </div>
+        <div class="progress">
+          <div class="progress-fill" style="width:{{ [100, (p.patient_enrolled / p.patient_slots * 100)|int if p.patient_slots else 0]|min }}%;background:linear-gradient(90deg,var(--info),#3b82f6);"></div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+    <div class="empty-state">
+      <div class="icon">📁</div>
+      <p>No projects yet. <a href="{{ url_for('researcher_projects') }}" style="color:var(--accent);">Publish your first project.</a></p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;margin-top:1.5rem;font-size:.82rem;color:var(--text-muted);">
+  <strong style="color:var(--text-dim);">Data ethics:</strong>
+  All cases in your dashboard come from patients who explicitly opted in to anonymous sharing. Patient IDs are one-way derived and cannot be reversed to identify individuals. ICMR data governance guidelines apply.
+</div>
+{% endblock %}

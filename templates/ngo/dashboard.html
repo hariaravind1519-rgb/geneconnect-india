@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}NGO Dashboard — GeneConnect India{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="breadcrumb">NGO / Philanthropist Portal</div>
+  <h1>Impact Dashboard</h1>
+  <p>{{ current_user.organization or current_user.name }} — your funding contributions and their ripple effect.</p>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-value">₹{{ "{:,.0f}".format(total_funded) }}</div>
+    <div class="stat-label">Total Contributed</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ projects_funded }}</div>
+    <div class="stat-label">Projects Supported</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ my_fundings|length }}</div>
+    <div class="stat-label">Funding Transactions</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">
+      {% if funded_projects %}
+        {{ funded_projects | map(attribute='patient_enrolled') | sum }}
+      {% else %}0{% endif %}
+    </div>
+    <div class="stat-label">Patients in Funded Studies</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Impact on funded projects -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Funded Research Projects</div>
+        <div class="card-subtitle">Live progress updated by researcher</div>
+      </div>
+      <a href="{{ url_for('ngo_projects') }}" class="btn btn-primary btn-sm">+ Fund more</a>
+    </div>
+
+    {% if funded_projects %}
+      {% for p in funded_projects %}
+      <div style="padding:.9rem 0;border-bottom:1px solid var(--border);">
+        <div style="font-size:.88rem;font-weight:600;color:var(--text);margin-bottom:.4rem;">{{ p.title }}</div>
+        <div style="font-size:.78rem;color:var(--text-dim);margin-bottom:.7rem;line-height:1.5;">
+          {{ p.description[:120] if p.description else '' }}{% if p.description and p.description|length > 120 %}…{% endif %}
+        </div>
+
+        {% set fund_pct = [100, (p.funding_raised / p.funding_goal * 100)|int if p.funding_goal else 0]|min %}
+        <div class="progress-label">
+          <span>Funding progress</span>
+          <span style="color:var(--accent);">{{ fund_pct }}%</span>
+        </div>
+        <div class="progress" style="margin-bottom:.5rem;">
+          <div class="progress-fill" style="width:{{ fund_pct }}%;"></div>
+        </div>
+
+        <div style="font-size:.75rem;color:var(--text-muted);">
+          ₹{{ "{:,.0f}".format(p.funding_raised) }} raised of ₹{{ "{:,.0f}".format(p.funding_goal) }} goal ·
+          {{ p.patient_enrolled }} patients enrolled
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+    <div class="empty-state">
+      <div class="icon">💚</div>
+      <p>You haven't funded any projects yet. <a href="{{ url_for('ngo_projects') }}" style="color:var(--accent);">Browse open projects.</a></p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Transaction history -->
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);">
+      <div class="card-title">Funding History</div>
+      <div class="card-subtitle">All your contributions</div>
+    </div>
+    {% if my_fundings %}
+    <div style="max-height:480px;overflow-y:auto;">
+      {% for f in my_fundings %}
+      <div style="padding:.9rem 1.5rem;border-bottom:1px solid var(--border);">
+        <div class="flex-between" style="margin-bottom:.3rem;">
+          <span style="font-size:.85rem;font-weight:600;color:var(--accent);">
+            ₹{{ "{:,.0f}".format(f.amount) }}
+          </span>
+          <span style="font-size:.75rem;color:var(--text-muted);">{{ f.created_at.strftime('%d %b %Y') }}</span>
+        </div>
+        <div style="font-size:.82rem;color:var(--text-dim);">
+          {{ f.research.title[:70] }}{% if f.research.title|length > 70 %}…{% endif %}
+        </div>
+        {% if f.message %}
+        <div style="font-size:.75rem;color:var(--text-muted);font-style:italic;margin-top:.3rem;">
+          "{{ f.message[:80] }}{% if f.message|length > 80 %}…{% endif %}"
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><p>No funding history yet.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Resource Library — GeneConnect India{% endblock %}
+{% block content %}
+<style>
+.resource-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.resource-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  transition: border-color .15s, background .15s;
+}
+.resource-card:hover {
+  border-color: var(--accent-border);
+  background: var(--surface2);
+}
+.res-type {
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: var(--accent);
+  margin-bottom: .5rem;
+}
+.res-title {
+  font-size: .92rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: .5rem;
+  line-height: 1.4;
+}
+.res-lang {
+  font-size: .75rem;
+  color: var(--text-muted);
+}
+.res-tag {
+  display: inline-block;
+  font-size: .68rem;
+  font-weight: 600;
+  padding: .15rem .5rem;
+  border-radius: 20px;
+  background: var(--surface3);
+  color: var(--text-muted);
+  margin-top: .6rem;
+}
+</style>
+
+<div class="page-header">
+  <div class="breadcrumb">Patient Portal › <span>Resources</span></div>
+  <h1>Resource Library</h1>
+  <p>Guides, policy documents, and support links — curated for patients navigating genetic healthcare in India.</p>
+</div>
+
+<div style="background:var(--accent-dim);border:1px solid var(--accent-border);border-radius:var(--radius);padding:1rem 1.25rem;font-size:.85rem;color:var(--text-dim);">
+  <strong style="color:var(--accent);">10 resources available</strong> across genetics, insurance, clinical guidelines, and support networks — in multiple Indian languages.
+</div>
+
+<div class="resource-grid">
+  {% for r in resources %}
+  <div class="resource-card">
+    <div class="res-type">{{ r.type }}</div>
+    <div class="res-title">{{ r.title }}</div>
+    <div class="res-lang">Languages: {{ r.lang }}</div>
+    <span class="res-tag">{{ r.tag }}</span>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card" style="margin-top:2rem;">
+  <div class="card-title" style="margin-bottom:.75rem;">Useful Contacts</div>
+  <div class="grid-2">
+    <div>
+      <div style="font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:.3rem;">ICMR — Rare Diseases Division</div>
+      <div style="font-size:.8rem;color:var(--text-dim);">National guidance on rare genetic diseases and testing protocols.</div>
+    </div>
+    <div>
+      <div style="font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:.3rem;">Organisation for Rare Diseases India (ORDI)</div>
+      <div style="font-size:.8rem;color:var(--text-dim);">Patient advocacy, disease-specific support groups, helpline.</div>
+    </div>
+    <div>
+      <div style="font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:.3rem;">Thalassaemia International Federation</div>
+      <div style="font-size:.8rem;color:var(--text-dim);">India chapter — transfusion centres, chelation access, family support.</div>
+    </div>
+    <div>
+      <div style="font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:.3rem;">National Sickle Cell Mission</div>
+      <div style="font-size:.8rem;color:var(--text-dim);">Government programme for tribal populations, free screening and treatment.</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Symptom Log — GeneConnect India{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="breadcrumb">Patient Portal › <span>Symptoms</span></div>
+  <h1>Symptom Log</h1>
+  <p>Record your symptoms for personal tracking and optionally contribute anonymised data to research.</p>
+</div>
+
+<div class="grid-2" style="align-items:start;">
+  <!-- Form -->
+  <div class="card">
+    <div class="card-title" style="margin-bottom:1.25rem;">Log New Report</div>
+    <form method="POST">
+      <div class="form-group">
+        <label for="symptoms">Symptoms <span style="color:var(--danger)">*</span></label>
+        <textarea id="symptoms" name="symptoms" required placeholder="Describe what you are experiencing — fatigue, pain, any unusual signs…" style="min-height:110px;"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Severity <span id="sev-display" class="range-val">5</span> / 10</label>
+        <input type="range" name="severity" id="severity" min="1" max="10" value="5"
+               oninput="document.getElementById('sev-display').textContent=this.value">
+        <div style="display:flex;justify-content:space-between;font-size:.72rem;color:var(--text-muted);margin-top:.25rem;">
+          <span>1 — Mild</span><span>5 — Moderate</span><span>10 — Severe</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="duration">Duration</label>
+          <input type="text" id="duration" name="duration" placeholder="e.g. 3 weeks, episodic">
+        </div>
+        <div class="form-group">
+          <label for="suspected_condition">Suspected condition</label>
+          <input type="text" id="suspected_condition" name="suspected_condition" placeholder="e.g. G6PD Deficiency">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="age">Age at time of report</label>
+          <input type="number" id="age" name="age" min="0" max="120" placeholder="Years">
+        </div>
+        <div class="form-group">
+          <label for="sex">Sex</label>
+          <select id="sex" name="sex">
+            <option value="">— Select —</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      {% if not current_user.state %}
+      <div class="form-group">
+        <label for="state">State</label>
+        <select id="state" name="state">
+          <option value="">— Select —</option>
+          {% for s in states %}
+          <option value="{{ s }}">{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label class="checkbox-row">
+          <input type="checkbox" name="share_anonymously" value="1">
+          <span>Share anonymously with researchers &amp; government analysts</span>
+        </label>
+        <div style="font-size:.75rem;color:var(--text-muted);margin-top:.4rem;margin-left:1.6rem;">
+          Your name is never shared. You appear as an anonymous ID like <span class="anon-id">TN-4731</span>.
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+        Submit Report
+      </button>
+    </form>
+  </div>
+
+  <!-- History -->
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);">
+      <div class="card-title">Your Report History</div>
+      <div class="card-subtitle">{{ reports|length }} total reports</div>
+    </div>
+
+    {% if reports %}
+    <div style="max-height:620px;overflow-y:auto;">
+      {% for r in reports %}
+      <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--border);">
+        <div class="flex-between" style="margin-bottom:.4rem;">
+          <span style="font-size:.85rem;font-weight:600;color:var(--text);">
+            {{ r.suspected_condition or 'Unspecified' }}
+          </span>
+          <div class="flex" style="gap:.4rem;">
+            <span class="badge {% if r.severity >= 8 %}badge-red{% elif r.severity >= 5 %}badge-yellow{% else %}badge-green{% endif %}">
+              {{ r.severity }}/10
+            </span>
+            {% if r.share_anonymously %}
+            <span class="badge badge-green">Shared</span>
+            {% else %}
+            <span class="badge badge-gray">Private</span>
+            {% endif %}
+          </div>
+        </div>
+        <!-- Severity bar -->
+        <div class="severity-bar" style="margin-bottom:.5rem;">
+          {% for i in range(1, 11) %}
+          <div class="sev-seg {% if i <= r.severity %}{% if r.severity >= 8 %}high{% elif r.severity >= 5 %}mid{% else %}filled{% endif %}{% endif %}"></div>
+          {% endfor %}
+        </div>
+        <div style="font-size:.8rem;color:var(--text-dim);">{{ r.symptoms[:100] }}{% if r.symptoms|length > 100 %}…{% endif %}</div>
+        <div style="font-size:.72rem;color:var(--text-muted);margin-top:.4rem;">
+          {{ r.duration or 'Duration not recorded' }} &middot; {{ r.state or '—' }} &middot; {{ r.created_at.strftime('%d %b %Y') }}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="icon">📝</div>
+      <p>No reports yet. Submit your first report using the form.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

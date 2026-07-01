@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Fund Research — GeneConnect India{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="breadcrumb">NGO Portal › <span>Fund Projects</span></div>
+  <h1>Open Research Projects</h1>
+  <p>Browse active studies seeking funding. Your contribution updates the researcher's dashboard in real time.</p>
+</div>
+
+{% if projects %}
+<div style="display:flex;flex-direction:column;gap:1.25rem;">
+  {% for p in projects %}
+  <div class="card">
+    <div style="display:flex;gap:1.5rem;flex-wrap:wrap;">
+      <!-- Left: project info -->
+      <div style="flex:2;min-width:260px;">
+        <div class="flex-between" style="margin-bottom:.5rem;">
+          <div style="font-size:1.05rem;font-weight:700;color:var(--text);line-height:1.35;">{{ p.title }}</div>
+          <span class="badge badge-green">{{ p.status }}</span>
+        </div>
+        <div style="font-size:.82rem;color:var(--text-dim);margin-bottom:.75rem;line-height:1.65;">
+          {{ p.description or 'No description provided.' }}
+        </div>
+        <div style="font-size:.78rem;color:var(--text-muted);">
+          Lead: {{ p.researcher.name }}
+          {% if p.researcher.organization %} · {{ p.researcher.organization }}{% endif %}
+          · Published {{ p.created_at.strftime('%d %b %Y') }}
+        </div>
+      </div>
+
+      <!-- Right: progress + fund form -->
+      <div style="flex:1;min-width:220px;border-left:1px solid var(--border);padding-left:1.5rem;">
+        {% set fund_pct = [100, (p.funding_raised / p.funding_goal * 100)|int if p.funding_goal else 0]|min %}
+        <div class="progress-label">
+          <span>Funding</span>
+          <span style="color:var(--accent);font-weight:600;">{{ fund_pct }}%</span>
+        </div>
+        <div class="progress" style="margin-bottom:.4rem;">
+          <div class="progress-fill" style="width:{{ fund_pct }}%;"></div>
+        </div>
+        <div style="font-size:.75rem;color:var(--text-muted);margin-bottom:.6rem;">
+          ₹{{ "{:,.0f}".format(p.funding_raised) }} of ₹{{ "{:,.0f}".format(p.funding_goal) }}
+        </div>
+
+        {% set enrol_pct = [100, (p.patient_enrolled / p.patient_slots * 100)|int if p.patient_slots else 0]|min %}
+        <div class="progress-label">
+          <span>Enrolment</span>
+          <span style="color:var(--info);">{{ p.patient_enrolled }}/{{ p.patient_slots }}</span>
+        </div>
+        <div class="progress" style="margin-bottom:.75rem;">
+          <div class="progress-fill" style="width:{{ enrol_pct }}%;background:linear-gradient(90deg,var(--info),#3b82f6);"></div>
+        </div>
+
+        <hr class="divider" style="margin:.75rem 0;">
+
+        <form method="POST">
+          <input type="hidden" name="research_id" value="{{ p.id }}">
+          <div class="form-group" style="margin-bottom:.65rem;">
+            <label style="font-size:.75rem;">Amount (₹)</label>
+            <input type="number" name="amount" min="1" step="1000" placeholder="e.g. 100000" required>
+          </div>
+          <div class="form-group" style="margin-bottom:.75rem;">
+            <label style="font-size:.75rem;">Message (optional)</label>
+            <input type="text" name="message" placeholder="Why you're supporting this…">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+            Fund this Project
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="icon">🔬</div>
+  <p>No active research projects available. Check back soon as researchers publish new studies.</p>
+</div>
+{% endif %}
+
+<div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;margin-top:1.5rem;font-size:.82rem;color:var(--text-muted);">
+  <strong style="color:var(--text-dim);">How funding works:</strong>
+  Your contribution is recorded instantly. The project's "Funding raised" bar updates everywhere — on the researcher's dashboard, the government's funding stats, and your impact tracker — all from the same database row.
+</div>
+{% endblock %}
